@@ -26,12 +26,14 @@ import pandas as pd
 import streamlit as st
 
 from src.api.service import GroceryService, UnknownUser
+from src.app import style
 from src.config import FIGURES_DIR, PROCESSED_DIR, ROOT
 
 st.set_page_config(page_title="Smart Grocery Recommender", page_icon="🛒", layout="wide")
+st.markdown(style.CSS, unsafe_allow_html=True)
 REPORTS = ROOT / "reports"
 P = lambda n: (PROCESSED_DIR / f"{n}.parquet").as_posix()  # noqa: E731
-GREEN, GREY = "#2E7D32", "#90A4AE"
+GREEN, GREY = style.BLUE, "#AEB6C9"   # GREEN kept as name: model colour (royal blue)
 ML = {"lightgbm", "logistic_regression", "item_cf", "svd_mf", "als_mf", "assoc_rules"}
 
 
@@ -73,31 +75,16 @@ def bars(df: pd.DataFrame, x: str, y: str, title: str, ml=ML, fmt=".3f"):
     ).properties(height=alt.Step(30))
 
 
-def show_items(items: list[dict], actual: set, value_col: str, value_label: str):
-    if not items:
-        st.caption("Nothing to suggest for this customer.")
-        return
-    df = pd.DataFrame(items)
-    st.dataframe(pd.DataFrame({
-        "Bought?": df["product_id"].isin(actual).map({True: "✅", False: "–"}),
-        "Product": df["product_name"],
-        "Department": df["department"],
-        value_label: df[value_col].round(3) if value_col in df else None,
-        "Why": df["reason"],
-    }), hide_index=True, width="stretch", height=35 * (len(df) + 1) + 3,
-        column_config={"Bought?": st.column_config.TextColumn(width="small"),
-                       "Why": st.column_config.TextColumn(width="large")})
-
-
 svc = service()
 
 # ---------------------------------------------------------------- sidebar
 st.sidebar.title("🛒 Smart Grocery")
 if "uid" not in st.session_state:
     st.session_state.uid = 87431 if 87431 in set(svc.users) else int(svc.users[0])
-if st.sidebar.button("🎲 Random customer", width="stretch"):
+st.sidebar.caption("Pick a customer to see what the system predicts for their next shopping trip.")
+if st.sidebar.button("🎲 Show a random customer", width="stretch"):
     st.session_state.uid = int(pd.Series(svc.users).sample(1).iloc[0])
-uid = int(st.sidebar.number_input("Customer ID", min_value=int(svc.users.min()), max_value=int(svc.users.max()),
+uid = int(st.sidebar.number_input("Customer ID", help="Try 87431 for a good example", min_value=int(svc.users.min()), max_value=int(svc.users.max()),
                                   value=st.session_state.uid, step=1))
 st.session_state.uid = uid
 try:
@@ -106,25 +93,28 @@ except UnknownUser:
     st.warning("Unknown customer ID. Try another one.")
     st.stop()
 
-method_label = st.sidebar.radio("Shopping-list ranking", ["LightGBM (ML model)", "Most frequent (baseline)"])
-method = "lightgbm" if method_label.startswith("LightGBM") else "most_frequent"
-k = st.sidebar.slider("Shopping-list length (K)", 3, 30, int(max(3, min(30, round(prof["avg_basket"])))),
+method_label = st.sidebar.radio("How to build the shopping list", ["Smart model (LightGBM)", "Simple rule: most bought items"],
+                                help="Compare the machine-learning model with a simple rule")
+method = "lightgbm" if method_label.startswith("Smart") else "most_frequent"
+k = st.sidebar.slider("Items in the shopping list", 3, 30, int(max(3, min(30, round(prof["avg_basket"])))),
                       help="Defaults to this customer's average basket size")
-extras = st.sidebar.slider("Extra suggestions per section", 3, 10, 5)
-st.sidebar.caption("Instacart 2017 · predicting each customer's last (held-out) order.")
+extras = st.sidebar.slider("Extra suggestions to show", 3, 10, 5)
+st.sidebar.caption("Data: Instacart 2017. The system only sees orders before the customer’s last one, then we check its predictions against that last order.")
 
 # ---------------------------------------------------------------- header
-st.title("Smart Grocery Shopping Recommender")
-st.caption("Replenishment · personalised recommendations · frequently bought together — with a reason for every item.")
-c = st.columns(5)
-c[0].metric("Past orders", prof["orders"])
-c[1].metric("Avg basket size", f"{prof['avg_basket']:.1f} items")
-c[2].metric("Avg days between orders", f"{prof['avg_days_between_orders']:.1f}")
-c[3].metric("Habit ratio", f"{prof['habit_ratio']:.0%}", help="Share of past items that were reorders")
-c[4].metric("Next trip", f"in {prof['next_trip_in_days']:.0f} days")
+st.markdown(style.hero(f"Hi, customer {uid} 👋",
+                       f"Your next shopping trip is in {prof['next_trip_in_days']:.0f} days. "
+                       "Here’s what we think you’ll need, with the reason for each item."), unsafe_allow_html=True)
+st.markdown(style.tiles([
+    ("🧾", "Past orders", prof["orders"], False),
+    ("🧺", "Average basket", f"{prof['avg_basket']:.1f} items", False),
+    ("📅", "Shops every", f"{prof['avg_days_between_orders']:.0f} days", False),
+    ("🔁", "Habit ratio", f"{prof['habit_ratio']:.0%}", False),
+    ("🚚", "Next trip", f"in {prof['next_trip_in_days']:.0f} days", False),
+]), unsafe_allow_html=True)
 
 tab_list, tab_hist, tab_models, tab_system = st.tabs(
-    ["🧾 Shopping list", "📊 Purchase history", "📈 Model performance", "⚙️ System performance"])
+    ["🧾 Shopping list", "📊 Shopping habits", "📈 How accurate is it?", "⚙️ How fast is it?"])
 
 # ---------------------------------------------------------------- shopping list
 with tab_list:
@@ -140,38 +130,34 @@ with tab_list:
     bw_ids = {x["product_id"] for x in res["often_bought_with"]}
     hits = len(main_ids & actual_ids)
 
-    m = st.columns(5)
-    m[0].metric("Shopping list correct", f"{hits} / {len(main_ids)}")
-    m[1].metric("Precision", f"{hits / max(len(main_ids), 1):.0%}")
-    m[2].metric("Recall (repeat items)", f"{hits / max(repeats, 1):.0%}",
-                help="Of the items in the actual order that the customer had bought before")
-    m[3].metric("New items found", len(new_ids & actual_ids), help="By “You might also like”")
-    m[4].metric("Bought-together hits", len(bw_ids & actual_ids))
+    st.markdown(style.howto(
+        "<b>How to read this page:</b> the system predicts the customer’s next order from their past orders only. "
+        "Cards with a <b>✓ Bought</b> badge and a green border are items the customer <b>really bought</b> next. "
+        "Each card explains <b>why</b> it was suggested."), unsafe_allow_html=True)
+    st.markdown(style.tiles([
+        ("✅", "Correct items in the list", f"{hits} of {len(main_ids)}", hits > 0, "really bought next"),
+        ("🎯", "List accuracy", f"{hits / max(len(main_ids), 1):.0%}", hits > 0, "share of the list that was bought"),
+        ("🔁", "Usual items caught", f"{hits / max(repeats, 1):.0%}", hits > 0, f"of {repeats} items bought before"),
+        ("✨", "New items found", len(new_ids & actual_ids), len(new_ids & actual_ids) > 0, "never bought before"),
+        ("🛒", "Bought-together hits", len(bw_ids & actual_ids), len(bw_ids & actual_ids) > 0, "from the rules"),
+    ]), unsafe_allow_html=True)
 
-    st.subheader(f"🧾 Your shopping list (top {len(main_ids)}, {method_label})")
-    show_items(res["shopping_list"], actual_ids, "score",
-               "Probability" if method == "lightgbm" else "Times bought")
+    st.markdown(style.section("🧾 Shopping list for the next trip", f"Items they usually buy, most likely first · {method_label}"), unsafe_allow_html=True)
+    st.markdown(style.cards(res["shopping_list"], actual_ids, "list" if method == "lightgbm" else "baseline"),
+                unsafe_allow_html=True)
 
-    a, b = st.columns(2)
-    with a:
-        st.subheader("✨ You might also like")
-        st.caption("New items, from customers with similar purchases (item-based collaborative filtering).")
-        show_items(res["you_might_also_like"], actual_ids, "score", "CF score")
-    with b:
-        st.subheader("🛒 Often bought with")
-        st.caption("Association rules (FP-Growth) fired by the latest basket.")
-        show_items(res["often_bought_with"], actual_ids, "confidence", "Confidence")
+    st.markdown(style.section("✨ You might also like", "New items that customers with similar shopping buy (collaborative filtering)"),
+                unsafe_allow_html=True)
+    st.markdown(style.cards(res["you_might_also_like"], actual_ids, "new"), unsafe_allow_html=True)
 
-    st.subheader(f"Actual next order ({len(actual)} items)")
-    st.caption(f"{repeats} repeat items · {len(actual) - repeats} new items. "
-               "Repeat items are predictable from history; new items are much harder.")
-    found_by = actual.product_id.map(lambda p: "🧾 Shopping list" if p in main_ids else "✨ Also like" if p in new_ids
-                                     else "🛒 Bought with" if p in bw_ids else "–")
-    st.dataframe(pd.DataFrame({
-        "Found by": found_by,
-        "Product": actual.product_name, "Department": actual.department,
-        "Type": actual.product_id.map(lambda p: "🔁 Repeat" if p in bought_before else "🆕 New item"),
-    }).sort_values(["Found by", "Type"]), hide_index=True, width="stretch")
+    st.markdown(style.section("🛒 Often bought together", "Items that usually go with what was in their last basket (association rules)"), unsafe_allow_html=True)
+    st.markdown(style.cards(res["often_bought_with"], actual_ids, "together"), unsafe_allow_html=True)
+
+    st.markdown(style.section("📦 What the customer actually bought next",
+                              f"{len(actual)} items · {repeats} repeat · {len(actual) - repeats} new"), unsafe_allow_html=True)
+    kind = lambda p: "main" if p in main_ids else "new" if p in new_ids else "bw" if p in bw_ids else ""  # noqa: E731
+    rows = sorted(((n, kind(p)) for p, n in zip(actual.product_id, actual.product_name)), key=lambda r: r[1] == "")
+    st.markdown(style.legend() + style.pills(rows), unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- history
 with tab_hist:
@@ -193,7 +179,9 @@ with tab_hist:
 
 # ---------------------------------------------------------------- model performance
 with tab_models:
-    st.header("1 · Replenishment: baselines vs ML models")
+    st.markdown(style.howto("<b>In short:</b> the machine-learning models (blue) beat simple rules (grey). "
+                            "Higher is better on every chart."), unsafe_allow_html=True)
+    st.header("1 · Usual items: model vs simple rules")
     comp = read_report("comparison_test.csv")
     if comp is not None:
         st.caption("Test set: each customer's last order, all 206K customers.")
@@ -213,7 +201,7 @@ with tab_models:
                     hide_index=True, width="stretch")
         b.caption("Negative change = removing that feature group hurt the model.")
 
-    st.header("2 · New-item recommendation (RQ3)")
+    st.header("2 · New items: which method finds them best?")
     rec = read_report("recommenders_new_items.csv")
     if rec is not None:
         st.caption(f"Items the customer had never bought, in their last order · "
@@ -226,15 +214,15 @@ with tab_models:
 
     hyb = read_report("hybrid_test.csv")
     if hyb is not None:
-        st.subheader("Hybrid list: accuracy vs discovery")
+        st.subheader("Mixing new items into the list: accuracy vs discovery")
         ev = hyb[hyb.users == "evaluation"]
         base = alt.Chart(ev).encode(x=alt.X("new_item_share_f:Q", title="share of list slots given to new items"))
         st.altair_chart(alt.layer(
             base.mark_line(point=True, color=GREEN).encode(y=alt.Y("f1:Q", title="F1 (whole basket)")),
-            base.mark_line(point=True, color="#C8611F").encode(y=alt.Y("new_items_found_per_user:Q",
+            base.mark_line(point=True, color=style.ORANGE).encode(y=alt.Y("new_items_found_per_user:Q",
                                                                        title="new items found per customer")),
         ).resolve_scale(y="independent").properties(height=280), width="stretch")
-        st.caption("Green = F1 (left axis) · orange = new items found (right axis). "
+        st.caption("Blue = list accuracy (F1, left axis) · orange = new items found (right axis). "
                    "Each new-item slot lowers F1, so the design keeps replenishment first and shows new items separately.")
 
     top_rules = read_report("association_rules_top.csv")
@@ -244,7 +232,9 @@ with tab_models:
 
 # ---------------------------------------------------------------- system performance
 with tab_system:
-    st.header("Scalability: processing time vs data volume")
+    st.markdown(style.howto("<b>In short:</b> processing time grows in a straight line with the number of customers, "
+                            "and a full personalised list is returned in about 20 ms."), unsafe_allow_html=True)
+    st.header("Processing time vs number of customers")
     sc = read_report("scalability.csv")
     if sc is not None:
         st.dataframe(sc.round(2), hide_index=True, width="stretch")
@@ -257,7 +247,7 @@ with tab_system:
     else:
         st.info("Run `python -m src.models.scalability` to fill this section.")
 
-    st.header("API latency and throughput")
+    st.header("API speed: how quickly each answer comes back")
     lat, thr = read_report("api_latency.csv"), read_report("api_throughput.csv")
     if lat is not None:
         a, b = st.columns(2)
