@@ -37,6 +37,9 @@ python -m src.models.ablation           # feature-group ablation
 python -m src.models.run_recommenders   # collaborative filtering + association rules + hybrid list
 python -m src.models.score              # batch predictions for the dashboard
 streamlit run src/app/dashboard.py      # demo dashboard
+uvicorn src.api.main:app --port 8000     # REST API, docs at http://localhost:8000/docs
+python -m src.api.benchmark             # API latency and throughput (RQ5)
+python -m src.models.scalability        # processing time and memory vs data volume (RQ5)
 ```
 
 Architecture: see [docs/architecture.md](docs/architecture.md).
