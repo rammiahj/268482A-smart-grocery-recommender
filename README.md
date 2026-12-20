@@ -2,7 +2,7 @@
 
 **Design and Evaluation of an Intelligent Software Architecture for Personalized Grocery Replenishment and Recommendation**
 
-MSc Data Science & Artificial Intelligence, University of Moratuwa (CS5998 Capstone)
+Master of Data Science & Artificial Intelligence, University of Moratuwa (CS5998 Capstone)
 Rammiah J (268482A) · Supervisor: Prof. Indika Perera
 
 ## Overview
@@ -34,6 +34,7 @@ python -m src.features.build_features   # candidates + 25 features (train = val 
 python -m src.models.run_baselines      # rule-based baselines
 python -m src.models.train              # Logistic Regression + LightGBM, comparison, feature importance
 python -m src.models.ablation           # feature-group ablation
+python -m src.models.run_recommenders   # collaborative filtering + association rules + hybrid list
 python -m src.models.score              # batch predictions for the dashboard
 streamlit run src/app/dashboard.py      # demo dashboard
 ```

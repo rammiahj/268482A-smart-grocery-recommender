@@ -1,0 +1,3 @@
+algorithm,baskets,items,frequent_itemsets,rules,seconds
+fpgrowth,20000,200,2464,3164,0.65
+apriori,20000,200,2464,3164,0.59

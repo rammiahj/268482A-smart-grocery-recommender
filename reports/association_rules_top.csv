@@ -1,0 +1,51 @@
+if_bought,then_also,support,confidence,lift
+Almond Milk Blueberry Yogurt,Almond Milk Strawberry Yogurt,0.001,0.5952,306.1682
+Almond Milk Strawberry Yogurt,Almond Milk Blueberry Yogurt,0.001,0.5296,306.1682
+Yotoddler Organic Pear Spinach Mango Yogurt,Organic Whole Milk Strawberry Beet Berry Yogurt Pouch,0.0011,0.4849,224.1473
+Organic Whole Milk Strawberry Beet Berry Yogurt Pouch,Yotoddler Organic Pear Spinach Mango Yogurt,0.0011,0.5048,224.1473
+Kiwi Sandia Sparkling Water,Blackberry Cucumber Sparkling Water,0.001,0.3494,98.3216
+Blackberry Cucumber Sparkling Water,Kiwi Sandia Sparkling Water,0.001,0.2882,98.3216
+Lemon Sparkling Water,Grapefruit Sparkling Water,0.0011,0.3648,76.5446
+Grapefruit Sparkling Water,Lemon Sparkling Water,0.0011,0.2204,76.5446
+Total 0% Raspberry Yogurt,Fat Free Strawberry Yogurt,0.001,0.2539,74.2834
+Fat Free Strawberry Yogurt,Total 0% Raspberry Yogurt,0.001,0.3012,74.2834
+Non Fat Acai & Mixed Berries Yogurt,Icelandic Style Skyr Blueberry Non-fat Yogurt,0.0011,0.4428,71.5123
+Icelandic Style Skyr Blueberry Non-fat Yogurt,Non Fat Acai & Mixed Berries Yogurt,0.0011,0.1797,71.5123
+Non Fat Raspberry Yogurt,Icelandic Style Skyr Blueberry Non-fat Yogurt,0.0023,0.4188,67.626
+Icelandic Style Skyr Blueberry Non-fat Yogurt,Non Fat Raspberry Yogurt,0.0023,0.3654,67.626
+Icelandic Style Skyr Blueberry Non-fat Yogurt,Nonfat Icelandic Style Strawberry Yogurt,0.0013,0.2169,65.9825
+Nonfat Icelandic Style Strawberry Yogurt,Icelandic Style Skyr Blueberry Non-fat Yogurt,0.0013,0.4086,65.9825
+Total 2% with Strawberry Lowfat Greek Strained Yogurt + Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% Lowfat Greek Strained Yogurt With Blueberry,0.0012,0.4398,64.6484
+Vanilla Skyr Nonfat Yogurt,Nonfat Icelandic Style Strawberry Yogurt,0.0012,0.2003,60.9542
+Nonfat Icelandic Style Strawberry Yogurt,Vanilla Skyr Nonfat Yogurt,0.0012,0.3641,60.9542
+Total 2% Lowfat Greek Strained Yogurt With Blueberry + Total 2% with Strawberry Lowfat Greek Strained Yogurt,Total 2% Lowfat Greek Strained Yogurt with Peach,0.0012,0.4112,60.8653
+Non Fat Raspberry Yogurt,Nonfat Icelandic Style Strawberry Yogurt,0.0011,0.1983,60.3181
+Nonfat Icelandic Style Strawberry Yogurt,Non Fat Raspberry Yogurt,0.0011,0.3259,60.3181
+Vanilla Skyr Nonfat Yogurt,Icelandic Style Skyr Blueberry Non-fat Yogurt,0.0022,0.3683,59.4816
+Icelandic Style Skyr Blueberry Non-fat Yogurt,Vanilla Skyr Nonfat Yogurt,0.0022,0.3553,59.4816
+Total 2% Lowfat Greek Strained Yogurt With Blueberry + Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% with Strawberry Lowfat Greek Strained Yogurt,0.0012,0.5792,57.8199
+Non Fat Raspberry Yogurt,Vanilla Skyr Nonfat Yogurt,0.0017,0.3124,52.2999
+Vanilla Skyr Nonfat Yogurt,Non Fat Raspberry Yogurt,0.0017,0.2826,52.2999
+Packaged Grape Tomatoes,Baby Cucumbers,0.001,0.2313,50.3043
+Baby Cucumbers,Packaged Grape Tomatoes,0.001,0.2182,50.3043
+Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% Lowfat Greek Strained Yogurt With Blueberry,0.0021,0.3125,45.9237
+Total 2% Lowfat Greek Strained Yogurt With Blueberry,Total 2% Lowfat Greek Strained Yogurt with Peach,0.0021,0.3103,45.9237
+Total 2% Greek Strained Yogurt with Cherry 5.3 oz,Total 2% Lowfat Greek Strained Yogurt With Blueberry,0.0019,0.3021,44.3985
+Total 2% Lowfat Greek Strained Yogurt With Blueberry,Total 2% Greek Strained Yogurt with Cherry 5.3 oz,0.0019,0.2796,44.3985
+Total 2% Lowfat Greek Strained Yogurt With Blueberry,Total 2% with Strawberry Lowfat Greek Strained Yogurt,0.003,0.437,43.6259
+Total 2% with Strawberry Lowfat Greek Strained Yogurt,Total 2% Lowfat Greek Strained Yogurt With Blueberry,0.003,0.2968,43.6259
+Total 2% with Strawberry Lowfat Greek Strained Yogurt,Total 2% Lowfat Greek Strained Yogurt with Peach,0.0028,0.2775,41.0729
+Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% with Strawberry Lowfat Greek Strained Yogurt,0.0028,0.4114,41.0729
+Total 2% Greek Strained Yogurt with Cherry 5.3 oz,Total 2% Lowfat Greek Strained Yogurt with Peach,0.0017,0.2755,40.7772
+Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% Greek Strained Yogurt with Cherry 5.3 oz,0.0017,0.2568,40.7772
+Soda,Zero Calorie Cola,0.0013,0.1144,39.7408
+Zero Calorie Cola,Soda,0.0013,0.4664,39.7408
+Sparkling Water Berry,Peach Pear Flavored Sparkling Water,0.0011,0.2041,31.3028
+Peach Pear Flavored Sparkling Water,Sparkling Water Berry,0.0011,0.1659,31.3028
+Clementines,Apples,0.0013,0.1317,30.8109
+Apples,Clementines,0.0013,0.3093,30.8109
+Sparkling Lemon Water + Sparkling Water Grapefruit,Lime Sparkling Water,0.0015,0.476,30.6619
+Lime Sparkling Water + Sparkling Water Grapefruit,Sparkling Lemon Water,0.0015,0.3258,30.0026
+Total 2% Greek Strained Yogurt with Cherry 5.3 oz,Total 2% with Strawberry Lowfat Greek Strained Yogurt,0.0017,0.2755,27.5039
+Total 2% with Strawberry Lowfat Greek Strained Yogurt,Total 2% Greek Strained Yogurt with Cherry 5.3 oz,0.0017,0.1732,27.5039
+Total 2% Lowfat Greek Strained Yogurt with Peach,Total 2% All Natural Greek Strained Yogurt with Honey,0.0014,0.2026,26.9655
