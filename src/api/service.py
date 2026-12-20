@@ -24,8 +24,10 @@ import scipy.sparse as sp
 from src.config import MODELS_DIR, PROCESSED_DIR
 
 P = lambda n: (PROCESSED_DIR / f"{n}.parquet").as_posix()  # noqa: E731
-PRED_COLS = ["user_id", "product_id", "p_lgbm", "u_orders", "u_avg_basket", "up_count",
+PRED_COLS = ["user_id", "product_id", "p_lgbm", "s_most_frequent", "u_orders", "u_avg_basket",
+             "u_mean_order_gap", "u_reorder_ratio", "t_days_since_prior", "up_count",
              "up_mean_gap", "up_days_since_last", "up_due_ratio", "up_in_last_order"]
+METHODS = ("lightgbm", "most_frequent")
 
 
 def replenishment_reason(count, orders, gap, days, due, in_last) -> str:
@@ -117,17 +119,32 @@ class GroceryService:
         i = self._row(user_id)
         return max(1, int(round(float(self.p_cols["u_avg_basket"][self.u_start[i]]))))
 
+    def profile(self, user_id: int) -> dict:
+        j = self.u_start[self._row(user_id)]
+        c = self.p_cols
+        return {"user_id": int(user_id), "orders": int(c["u_orders"][j]), "avg_basket": float(c["u_avg_basket"][j]),
+                "avg_days_between_orders": float(c["u_mean_order_gap"][j]),
+                "habit_ratio": float(c["u_reorder_ratio"][j]), "next_trip_in_days": float(c["t_days_since_prior"][j]),
+                "candidates": int(self.u_end[self._row(user_id)] - j)}
+
     # ------------------------------------------------------------ capability 1: replenishment
-    def shopping_list(self, user_id: int, k: int | None = None) -> list[dict]:
+    def shopping_list(self, user_id: int, k: int | None = None, method: str = "lightgbm") -> list[dict]:
+        """method: 'lightgbm' (the model) or 'most_frequent' (the rule-based baseline, for comparison)."""
+        if method not in METHODS:
+            raise ValueError(f"method must be one of {METHODS}")
         i = self._row(user_id)
         k = k or self.default_k(user_id)
-        a, b = self.u_start[i], min(self.u_start[i] + k, self.u_end[i])
+        a, e = int(self.u_start[i]), int(self.u_end[i])
         c = self.p_cols
-        return [self._item(c["product_id"][j], score=round(float(c["p_lgbm"][j]), 4),
+        if method == "lightgbm":
+            rows, score_col = range(a, min(a + k, e)), "p_lgbm"          # already sorted by p_lgbm
+        else:
+            rows, score_col = a + np.argsort(-c["s_most_frequent"][a:e], kind="stable")[:k], "up_count"
+        return [self._item(c["product_id"][j], score=round(float(c[score_col][j]), 4),
                            reason=replenishment_reason(c["up_count"][j], c["u_orders"][j], c["up_mean_gap"][j],
                                                        c["up_days_since_last"][j], c["up_due_ratio"][j],
                                                        c["up_in_last_order"][j]))
-                for j in range(a, b)]
+                for j in rows]
 
     # ------------------------------------------------------------ capability 2: collaborative filtering
     def recommendations(self, user_id: int, k: int = 10, exclude=()) -> list[dict]:
@@ -174,8 +191,8 @@ class GroceryService:
         return self._fire([product_id], set(), k)
 
     # ------------------------------------------------------------ the combined shopping list
-    def full_list(self, user_id: int, k: int | None = None, extras: int = 5) -> dict:
-        main = self.shopping_list(user_id, k)
+    def full_list(self, user_id: int, k: int | None = None, extras: int = 5, method: str = "lightgbm") -> dict:
+        main = self.shopping_list(user_id, k, method)
         shown = {x["product_id"] for x in main}
         new = self.recommendations(user_id, extras, exclude=shown)
         shown |= {x["product_id"] for x in new}                     # no product appears twice

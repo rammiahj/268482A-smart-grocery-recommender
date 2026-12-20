@@ -32,12 +32,22 @@ from src.config import FIGURES_DIR, MODELS_DIR, PROCESSED_DIR, RANDOM_SEED, ROOT
 from src.models.cf import ItemCF, build_matrix
 from src.models.train import FEATURES
 
-try:
-    import psutil
-    _proc = psutil.Process()
-    mem_mb = lambda: _proc.memory_info().rss / 1e6  # noqa: E731
-except ImportError:
-    mem_mb = lambda: float("nan")  # noqa: E731
+def mem_mb() -> float:
+    """Peak memory of this process so far, in MB (Windows: peak working set; Linux/macOS: max RSS).
+    Peaks only grow, so run sizes from small to large (the default)."""
+    try:
+        import psutil
+        info = psutil.Process().memory_info()
+        if hasattr(info, "peak_wset"):
+            return info.peak_wset / 1e6
+    except ImportError:
+        pass
+    try:
+        import resource, sys
+        r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return r / 1e6 if sys.platform == "darwin" else r / 1e3
+    except Exception:
+        return float("nan")
 
 P = lambda n: (PROCESSED_DIR / f"{n}.parquet").as_posix()  # noqa: E731
 
